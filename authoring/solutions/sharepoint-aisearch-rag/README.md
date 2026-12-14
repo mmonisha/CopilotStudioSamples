@@ -57,7 +57,7 @@ The scripts need Python 3.10 or later. Only `generate_corpus.py` needs packages:
 | Item | Requirement |
 |---|---|
 | Azure | Contributor on a resource group |
-| Azure AI Search | Basic tier or higher |
+| Azure AI Search | Any tier with API key authentication (Free works for a test). Basic or higher if the wizard connections use a managed identity |
 | Azure OpenAI | A standalone Azure OpenAI resource with an embedding deployment, for example `text-embedding-3-small`. The wizard lists Azure OpenAI resources only |
 | SharePoint | A document library you can read, outside locations with encrypting sensitivity labels |
 | Copilot Studio | An environment where you can create agents and use the Azure AI Search connector |
@@ -102,7 +102,14 @@ that uses the same deployment and model as ingestion.
 
 ### 6. Run ingestion and verify
 
-Run the Logic App. The scanned PDF should take the `No_extracted_text` branch. Then:
+Run the Logic App. The scanned PDF should take the `No_extracted_text` branch.
+
+{: .note }
+> The wizard's trigger is a sliding window (every 20 minutes by default). After the first run, it
+> picks up only files modified within the window, so files that already ran through the unpatched
+> workflow aren't reprocessed. To reindex them, re-upload the files and wait for the next window.
+
+Then:
 
 ```powershell
 $env:AZURE_SEARCH_API_KEY = Read-Host "Admin key"
@@ -157,7 +164,7 @@ failure on answer quality, so check those two cases by hand.
 
 | # | Default or starting point | Setting for this content |
 |---|---|---|
-| 1 | **Get files** lists the top level of the library | Include nested items in **Get files** (`patch_workflow.py`) |
+| 1 | Depending on the template version, **Get files** may list only the top level of the library | Include nested items explicitly in **Get files** (`patch_workflow.py`) |
 | 2 | The document key is built from the file name, which can contain periods (not valid in a key) and repeat across folders | Key = URL-safe base64 of the full path + chunk index (`patch_workflow.py`) |
 | 3 | Every file is chunked, including image-only PDFs with no extracted text | Gate chunk, embed and index on extracted text (`patch_workflow.py`) |
 | 4 | The index has no field for the source file link | Add `source_url` and map the SharePoint link (portal + `patch_workflow.py`) |
