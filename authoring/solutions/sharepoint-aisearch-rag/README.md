@@ -25,9 +25,13 @@ SharePoint permissions and needs no Azure resources.
 
 | Use this pattern when | Prefer native SharePoint knowledge when |
 |---|---|
-| Not every user has a Microsoft 365 Copilot license | Users are licensed and the library is small to medium |
-| Azure AI Search isn't available as a knowledge source in your cloud, but the connector is (see [US Government feature availability](https://learn.microsoft.com/microsoft-copilot-studio/requirements-licensing-gcc)) | You need answers trimmed to each user's SharePoint permissions |
+| Everyone who uses the agent may see everything you index (or you keep one index per audience) | Answers must be trimmed to each user's SharePoint permissions |
+| Azure AI Search isn't available as a knowledge source in your cloud, but the connector is (see [US Government feature availability](https://learn.microsoft.com/microsoft-copilot-studio/requirements-licensing-gcc)) | The library is small to medium and you don't need to audit what's indexed |
 | The library is large (tens of thousands of files) and you must audit exactly which files were indexed | Most content is scanned drawings or images |
+
+SharePoint knowledge works for users without a Microsoft 365 Copilot license. Without one, generative
+answers process files only up to 7 MB, so check that limit against your library. See
+[SharePoint knowledge sources don't return results](https://learn.microsoft.com/troubleshoot/power-platform/copilot-studio/knowledge/sharepoint-no-response#file-size-limits-for-sharepoint-generative-answers).
 
 {: .warning }
 > The index has no access control lists. Everyone who can use the agent can retrieve every indexed
